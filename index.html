@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cut-Out Animation Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--line:#29344b;--muted:#9ba9c2;--text:#edf3ff;--accent:#8b7cff;--cyan:#58d8e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c2850 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+header{padding:22px clamp(18px,5vw,64px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;gap:12px;align-items:center;font-weight:750;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;color:#07101d;font-size:20px}
+header small{color:var(--muted)}main{max-width:1200px;margin:38px auto;padding:0 20px}.intro{margin-bottom:26px}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.intro h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0}.intro p{color:var(--muted);max-width:650px;margin:10px 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.85fr);gap:18px}.panel{background:linear-gradient(180deg,#172139,#11192a);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #0003}.panel-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head strong{font-size:14px}.panel-head span{color:var(--muted);font-size:12px}
+.stage-wrap{padding:18px}.stage{min-height:380px;border:1px dashed #465675;border-radius:14px;background-color:#0c1426;background-image:linear-gradient(45deg,#ffffff08 25%,transparent 25%),linear-gradient(-45deg,#ffffff08 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ffffff08 75%),linear-gradient(-45deg,transparent 75%,#ffffff08 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;display:grid;place-items:center;overflow:hidden;position:relative}
+.stage img{max-width:90%;max-height:350px;object-fit:contain;filter:drop-shadow(0 12px 24px #0008);transform-origin:center;animation:none}
+.empty{text-align:center;padding:25px;color:var(--muted)}.empty .symbol{font-size:42px;color:var(--cyan)}.empty b{display:block;color:var(--text);margin:8px 0}
+.controls{padding:18px;display:grid;gap:16px}.field label{display:flex;justify-content:space-between;color:#c7d3e8;font-size:13px;margin-bottom:7px}.field output{color:var(--cyan);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent)}select,input[type=text]{width:100%;background:#0d1527;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px}
+.btn{border:0;border-radius:10px;padding:11px 15px;background:linear-gradient(110deg,var(--accent),#6a9fff);color:white;font-weight:750;cursor:pointer}.btn.secondary{background:#202c45;border:1px solid #384663}.btn:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap}.drop{border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;gap:12px;align-items:center;color:var(--muted);font-size:13px}.drop input{max-width:180px}
+.status{color:var(--muted);font-size:12px;min-height:18px}.tip{margin-top:18px;color:var(--muted);font-size:13px}
+footer{text-align:center;padding:30px;color:#6e7d98;font-size:12px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes slide{0%,100%{transform:translateX(-18px)}50%{transform:translateX(18px)}}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.stage{min-height:300px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✂</div><div>Cut-Out Animation Studio<br><small>Simple 2D character motion playground</small></div></div><small>Starter workspace · v1.0</small></header>
+<main>
+<section class="intro"><div class="eyebrow">Create · Animate · Preview</div><h1>Bring your cut-out character to life.</h1><p>Upload a character image, choose a motion, and adjust its timing. This starter interface runs locally in your browser—no account or upload required.</p></section>
+<div class="workspace">
+<section class="panel"><div class="panel-head"><strong>Character stage</strong><span id="stageState">Waiting for image</span></div><div class="stage-wrap"><div class="stage" id="stage"><div class="empty" id="empty"><div class="symbol">＋</div><b>Your canvas is ready</b>Choose a PNG or other image to preview it here.</div><img id="character" alt="Uploaded character preview" hidden></div></div><div class="controls"><div class="drop"><span>＋ Add character</span><input id="file" type="file" accept="image/*"></div><div class="actions"><button class="btn" id="play" disabled>▶ Play motion</button><button class="btn secondary" id="stop" disabled>■ Stop</button><button class="btn secondary" id="reset" disabled>↺ Reset</button></div><div class="status" id="status" aria-live="polite">Upload an image to begin.</div></div></section>
+<aside class="panel"><div class="panel-head"><strong>Motion controls</strong><span>Live preview</span></div><div class="controls">
+<div class="field"><label for="motion">Animation style</label><select id="motion"><option value="bob">Idle bounce</option><option value="sway">Gentle sway</option><option value="pulse">Scale / breathe</option><option value="slide">Side to side</option></select></div>
+<div class="field"><label for="speed">Speed <output id="speedValue">2.0s</output></label><input id="speed" type="range" min=".5" max="5" value="2" step=".1"></div>
+<div class="field"><label for="intensity">Intensity <output id="intensityValue">18 px</output></label><input id="intensity" type="range" min="4" max="40" value="18" step="1"></div>
+<div class="field"><label for="loop">Playback</label><select id="loop"><option value="infinite">Loop continuously</option><option value="once">Play once</option></select></div>
+<div class="tip">Tip: use a transparent PNG for the cleanest character cut-out. This starter animates the full image; individual limb rigging can be added next.</div>
+</div></aside>
+</div>
+</main><footer>Cut-Out Animation Studio · A lightweight starter project</footer>
+<script>
+const file=document.querySelector('#file'),img=document.querySelector('#character'),empty=document.querySelector('#empty'),play=document.querySelector('#play'),stop=document.querySelector('#stop'),reset=document.querySelector('#reset'),motion=document.querySelector('#motion'),speed=document.querySelector('#speed'),intensity=document.querySelector('#intensity'),loop=document.querySelector('#loop'),status=document.querySelector('#status'),stageState=document.querySelector('#stageState');
+let objectUrl=null;
+function updateLabels(){document.querySelector('#speedValue').textContent=Number(speed.value).toFixed(1)+'s';document.querySelector('#intensityValue').textContent=intensity.value+' px'}
+function stopMotion(){img.style.animation='none';img.style.transform='none';stop.disabled=true;play.disabled=!img.src;status.textContent='Motion stopped.'}
+function applyMotion(){if(!img.src)return;const duration=Number(speed.value),amount=Number(intensity.value);const name=motion.value;const easing='ease-in-out';let key=name;if(name==='bob')img.style.setProperty('--bob-distance',amount+'px');if(name==='sway')img.style.setProperty('--sway-angle',Math.min(18,amount/2)+'deg');if(name==='pulse')img.style.setProperty('--pulse-scale',(1+amount/200).toFixed(2));if(name==='slide')img.style.setProperty('--slide-distance',amount+'px');img.style.animation=name+' '+duration+'s '+easing+' '+(loop.value==='once'?'1':'infinite');stop.disabled=false;play.disabled=false;status.textContent='Playing '+motion.options[motion.selectedIndex].text.toLowerCase()+'.'}
+file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f)return;if(!f.type.startsWith('image/')){status.textContent='Please choose an image file.';return}if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);img.src=objectUrl;img.hidden=false;empty.hidden=true;stageState.textContent=f.name;play.disabled=false;stop.disabled=true;reset.disabled=false;status.textContent='Image loaded and ready to animate.'});
+play.addEventListener('click',applyMotion);stop.addEventListener('click',stopMotion);reset.addEventListener('click',()=>{stopMotion();motion.value='bob';speed.value=2;intensity.value=18;loop.value='infinite';updateLabels();status.textContent='Controls reset.'});
+[motion,speed,intensity,loop].forEach(el=>el.addEventListener('input',()=>{updateLabels();if(img.src&&img.style.animation!=='none')applyMotion()}));
+updateLabels();
+</script>
+</body></html>
